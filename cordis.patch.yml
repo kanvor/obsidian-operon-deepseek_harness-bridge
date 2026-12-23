@@ -1,0 +1,45 @@
+# Example: two vault instances side by side (one instance = one vault).
+# Replace the paths, ids and profile names with your own.
+- insert:
+    - id: obsidian-operon-tools-journal
+      name: '@local/obsidian-operon-tools'
+      config:
+        vaultPath: /path/to/your/first-vault
+        obsidianBin: /usr/local/bin/obsidian
+        operonBin: /opt/homebrew/bin/operon
+        operonProfile: main
+        toolPrefix: journal_
+        timeoutMsObsidian: 15000
+        timeoutMsOperon: 30000
+        maxOutputChars: 14000
+        denyGlobs:
+          - '.obsidian/plugins/**/data.json'
+          - '.env'
+          - '.trash/**'
+          - 'copilot/copilot-conversations/**'
+          - '.opencode/**'
+          - '.copilot/**'
+        commandAllowlist:
+          - 'operon:rebuild-index'
+          - 'operon:show-index-stats'
+        # disabledTools: ['vault_search', 'obsidian_tabs']   # optional: trim the set
+    - id: obsidian-operon-tools-work
+      name: '@local/obsidian-operon-tools'
+      config:
+        vaultPath: /path/to/your/second-vault
+        obsidianBin: /usr/local/bin/obsidian
+        operonBin: /opt/homebrew/bin/operon
+        operonProfile: work
+        timeoutMsObsidian: 15000
+        timeoutMsOperon: 30000
+        maxOutputChars: 14000
+        denyGlobs:
+          - '.obsidian/plugins/**/data.json'
+          - '.env'
+          - '.trash/**'
+          - 'copilot/copilot-conversations/**'
+          - '.opencode/**'
+          - '.copilot/**'
+        commandAllowlist:
+          - 'operon:rebuild-index'
+          - 'operon:show-index-stats'

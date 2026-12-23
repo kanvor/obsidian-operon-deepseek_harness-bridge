@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Obsidian + Operon tools",
+    "description": "Work with an Obsidian vault and its Operon tasks: live Obsidian state (active note, tabs, search, backlinks, unresolved links, typed property set, allowlisted command), Operon tasks (catalog, query, get, find, mutations via one preview-to-apply tool, plan recovery), and cross-domain tools that combine a note with the Operon tasks living in it."
+  }
+}
