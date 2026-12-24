@@ -104,7 +104,7 @@ reason, action, retryable}`, `warnings[]`, `timing`, `client.planRef`,
 | macOS | 27.2.1, arm64 (no macOS-only API used; Linux expected to work) |
 | DeepSeek Harness | 0.3.0-rc.4 (Electron 44.11.5, Node 24.22.3) |
 | Obsidian | 1.15.1 with the official Obsidian CLI |
-| Operon plugin | 4.11.1 → 4.11.2 (API 1, 59 capabilities) |
+| Operon plugin | 4.11.1 → 4.11.3 (API 1, 59 capabilities) |
 | operon CLI | `@stratejya/operon-cli` 1.3.2 |
 | Node.js | 24 (built-ins only: `node:child_process`, `node:fs/promises`, `node:fs`, `node:path`, `node:os`) |
 
@@ -270,9 +270,9 @@ passed without JSON quoting** — the Operon argv parser takes everything after
   flow; destructive/uncertain plans need an explicit `operon_plan_recover`.
 - **No secrets** — the plugin reads no env vars or credential files.
 
-## 8. Verification performed (21–23 Dec 2026)
+## 8. Verification performed (21–23 Dec 2026, updated 24 Dec 2026)
 
-Environment: DSH 0.3.0-rc.4, Obsidian 1.15.1, Operon 4.11.1 (later 4.11.2),
+Environment: DSH 0.3.0-rc.4, Obsidian 1.15.1, Operon 4.11.1 (later 4.11.2, 4.11.3),
 operon CLI 1.3.2; vaults first (profile `main`) and second (profile `work`).
 Placeholders are used below: task ids and note names from the real test vault are
 replaced by anonymous examples.
@@ -290,7 +290,7 @@ Read-only checklist (first vault; 19 tools → 13 read-only + write):
 | `obsidian_search {query:"Operon", limit:3}` | ✅ 3 paths |
 | `obsidian_backlinks {path:"Notes/Example.md"}` | ✅ 2 |
 | `obsidian_unresolved {limit:3}` | ✅ 560 unresolved |
-| `context_for_note {path:"Notes/Example.md"}` | ❌ (first vault) `live-settling`; ✅ in second vault |
+| `context_for_note {path:"Notes/Example.md"}` | ❌ (first vault) `live-settling` before 4.11.3; ✅ in second vault; ✅ in first vault after 4.11.3 |
 | `daily_brief` | ✅ `100 of 135` + timer |
 | `note_from_task {id:"abc1234"}` | ✅ task + 17-line window around line 26 |
 | `vault_search {query:"example", limit:3}` | ✅ 3 hits |
@@ -306,25 +306,25 @@ Second vault (2 tasks): `operon_health` ✅, query ✅,
 `operon query` timing from CLI JSON (`handlerMs`): small queries ~20–50 ms;
 `due` limit 100 ~86 ms; `statusIds` limit 30 ~865 ms.
 
+On 24 Dec 2026 both vaults were on Operon 4.11.3 and the issue-393 repros passed:
+`tasks.query` with `filters.filePath` on `Notes/Example.md` limits 28, 29, 30, 40 and 250 → `ok:true`
+(250 returned all 42 tasks); the second note limits 30, 60, 100 and 250 → `ok:true` (89 tasks);
+`operon task get` on the tasks with duplicate hashtags → `ok:true`; and `context_for_note`
+on `Notes/Example.md` works without `live-settling` / `runtime-revision-drift`.
+
 ## 9. Known issues
 
-1. **`filePath` query drift (`live-settling`)** — with Operon 4.11.1 (and still
-   with 4.11.2) a `tasks.query` with `filters.filePath` on `Notes/Example.md`
-   (40 tasks) fails for limits above ~28:
-   - limit 20–28 OK; 30, 40, 50, 250 → `live-settling` +
-     warning `runtime-revision-drift` (`Runtime state changed during both
-     coherent-read attempts`).
-   - Other filters of the same size succeed: `checkbox` 60 ✅, `due` 100 ✅,
-     `text` 30 ✅, `statusIds` 30 ✅, `parentOperonId` 30 ✅; another file with
-     `filePath` 30 ✅.
-   - Only `contextRevision.index.ramGeneration` differs before/after: it rises
-     by 2 on a failed query (249→251→253). Small queries do not change it.
-   - `consistency: "best-effort"` at limit 250 → `internal-error` (contract
-     mismatch), so it is no workaround.
-   - Paging `filePath` by 10: pages 1–2 OK, page 3 → `stale-cursor`.
-   - Reproducible with the plain `operon query` CLI — **not caused by this
-     plugin**. `context_for_note` uses limit 250, so it hits the bug on large
-     notes; small notes (second vault) work.
+1. **FIXED in Operon 4.11.3:** `filePath` query drift (`live-settling`) with
+   repeated hashtags. With Operon 4.11.1/4.11.2 a `tasks.query` with
+   `filters.filePath` on `Notes/Example.md` (40 tasks) failed for limits above
+   ~28 with `live-settling` + warning `runtime-revision-drift` — source
+   verification compared the raw hashtag sequence with the deduplicated index
+   tags, so an inline task whose description repeats a hashtag triggered a
+   reindex. Reported upstream:
+   https://github.com/hasanyilmaz/operon/issues/393.
+   Re-tested on 4.11.3 (24 Dec 2026): limits 28–250 and `operon task get` on
+   the affected tasks all return `ok:true`; `context_for_note` works on large
+   notes. Details in §8.
 
 2. **`obsidian_search` ignores `denyGlobs`** — `obsidian_search "Operon"` in
    the second vault returned `copilot/copilot-conversations/agent__….md` paths.

@@ -104,12 +104,10 @@ The example config uses:
 
 ## Known limitations (v0.1.0)
 
-- **`context_for_note` on a large note can fail** with
-  `live-settling: Runtime state changed during both coherent-read attempts`.
-  The tool asks Operon for `tasks.query` with `filePath` and `limit: 250`; a
-  larger filePath query on a 40+ task note makes Operon report
-  `runtime-revision-drift`. The same query fails through the plain `operon`
-  CLI without this plugin. Smaller limits (≈ ≤ 28 on the tested vault) work.
+- **Fixed:** `context_for_note` on a large note failed with
+  `live-settling: Runtime state changed during both coherent-read attempts`
+  (Operon 4.11.1/4.11.2, issue #393 — duplicate hashtags). **Operon 4.11.3**
+  fixes it; re-verified on 24 Dec 2026 in both vaults.
   See [docs/TECHNICAL.md](docs/TECHNICAL.md#9-known-issues).
 - **`obsidian_search` does not apply `denyGlobs` to its results** (it returned
   `copilot/copilot-conversations/…` paths in testing). `vault_search` does.

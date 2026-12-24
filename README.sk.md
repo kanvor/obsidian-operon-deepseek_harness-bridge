@@ -106,12 +106,10 @@ Príklad v configu:
 
 ## Známe obmedzenia (v0.1.0)
 
-- **`context_for_note` na veľkej poznámke môže zlyhať** s
-  `live-settling: Runtime state changed during both coherent-read attempts`.
-  Nástroj žiada Operon o `tasks.query` s `filePath` a `limit: 250`; väčší
-  filePath dotaz na 40+ úlohovej poznámke vyvolá v Operone
-  `runtime-revision-drift`. Ten istý dotaz padá aj cez holé `operon` CLI bez
-  tohto pluginu. Menšie limity (≈ ≤ 28 v testovanom vaulte) fungujú.
+- **Vyriešené:** `context_for_note` na veľkej poznámke padal s
+  `live-settling: Runtime state changed during both coherent-read attempts`
+  (Operon 4.11.1/4.11.2, issue #393 — duplicitné hashtagy). **Operon 4.11.3**
+  to opravil; 24. 12. 2026 overené vo oboch vaultoch.
   Viac v [docs/TECHNICAL.sk.md](docs/TECHNICAL.sk.md#9-známe-obmedzenia).
 - **`obsidian_search` neaplikuje `denyGlobs` na výsledky** (v teste vrátil cesty
   `copilot/copilot-conversations/…`). `vault_search` ich filtruje.

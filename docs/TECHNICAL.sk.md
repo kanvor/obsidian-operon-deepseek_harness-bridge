@@ -106,7 +106,7 @@ action, retryable}`, `warnings[]`, `timing`, `client.planRef`,
 | macOS | 27.2.1, arm64 (žiadne macOS-only API; na Linuxe by to malo tiež ísť) |
 | DeepSeek Harness | 0.3.0-rc.4 (Electron 44.11.5, Node 24.22.3) |
 | Obsidian | 1.15.1 s oficiálnym Obsidian CLI |
-| Operon plugin | 4.11.1 → 4.11.2 (API 1, 59 schopností) |
+| Operon plugin | 4.11.1 → 4.11.3 (API 1, 59 schopností) |
 | operon CLI | `@stratejya/operon-cli` 1.3.2 |
 | Node.js | 24 (len built-ins: `node:child_process`, `node:fs/promises`, `node:fs`, `node:path`, `node:os`) |
 
@@ -270,9 +270,9 @@ bez úvodzoviek z JSON** — Operon argv parser berie všetko po `::` doslovne
   destruktívne/neisté plány vyžadujú explicitný `operon_plan_recover`.
 - **Žiadne tajomstvá** — plugin nečíta env premenné ani credential súbory.
 
-## 8. Overenie (21.–23. 12. 2026)
+## 8. Overenie (21.–23. 12. 2026, doplnené 24. 12. 2026)
 
-Prostredie: DSH 0.3.0-rc.4, Obsidian 1.15.1, Operon 4.11.1 (neskôr 4.11.2),
+Prostredie: DSH 0.3.0-rc.4, Obsidian 1.15.1, Operon 4.11.1 (neskôr 4.11.2, 4.11.3),
 operon CLI 1.3.2; vaulty prvý (profil `main`) a druhý (profil `work`).
 Nižšie sú placeholdery: ID úloh a názvy poznámok z reálneho testu sú nahradené
 anonymnými príkladmi.
@@ -290,7 +290,7 @@ Read-only checklist (prvý vault; 19 nástrojov → 13 read-only + write):
 | `obsidian_search {query:"Operon", limit:3}` | ✅ 3 cesty |
 | `obsidian_backlinks {path:"Notes/Example.md"}` | ✅ 2 |
 | `obsidian_unresolved {limit:3}` | ✅ 560 unresolved |
-| `context_for_note {path:"Notes/Example.md"}` | ❌ (prvý vault) `live-settling`; ✅ v druhom vaulte |
+| `context_for_note {path:"Notes/Example.md"}` | ❌ (prvý vault) `live-settling` pred 4.11.3; ✅ v druhom vaulte; ✅ v prvom po 4.11.3 |
 | `daily_brief` | ✅ `100 of 135` + timer |
 | `note_from_task {id:"abc1234"}` | ✅ úloha + 17-riadkové okno okolo riadku 26 |
 | `vault_search {query:"example", limit:3}` | ✅ 3 hity |
@@ -306,25 +306,25 @@ Druhý vault (2 úlohy): `operon_health` ✅, query ✅,
 Časy z CLI JSON (`handlerMs`): malé dotazy ~20–50 ms; `due` limit 100 ~86 ms;
 `statusIds` limit 30 ~865 ms.
 
+Dňa 24. 12. 2026 boli oba vaulty na Operone 4.11.3 a reprodukcie issue #393 prešli:
+`tasks.query` s `filters.filePath` na `Notes/Example.md` s limitmi 28, 29, 30, 40 a 250 → `ok:true`
+(250 vrátil všetkých 42 úloh); druhá poznámka s limitmi 30, 60, 100 a 250 → `ok:true` (89 úloh);
+`operon task get` na úlohy s duplicitnými hashtagmi → `ok:true`; `context_for_note`
+na `Notes/Example.md` funguje bez `live-settling` / `runtime-revision-drift`.
+
 ## 9. Známe obmedzenia
 
-1. **`filePath` drift (`live-settling`)** — s Operonom 4.11.1 (a stále aj
-   4.11.2) `tasks.query` s `filters.filePath` na `Notes/Example.md`
-   (40 úloh) zlyhá pre limit nad ~28:
-   - limit 20–28 OK; 30, 40, 50, 250 → `live-settling` + warning
-     `runtime-revision-drift` (`Runtime state changed during both coherent-read
-     attempts`).
-   - Iné filtre rovnakej veľkosti prejdú: `checkbox` 60 ✅, `due` 100 ✅,
-     `text` 30 ✅, `statusIds` 30 ✅, `parentOperonId` 30 ✅; iný súbor s
-     `filePath` 30 ✅.
-   - Pred/po je iný len `contextRevision.index.ramGeneration`: po zlyhaní
-     stúpne o 2 (249→251→253). Malé dotazy ho nemenia.
-   - `consistency: "best-effort"` pri limite 250 → `internal-error` (contract
-     mismatch), takže to nie je obchádzka.
-   - Stránkovanie `filePath` po 10: strany 1–2 OK, strana 3 → `stale-cursor`.
-   - Reprodukuje sa cez holý `operon query` CLI — **nie je to chyba tohto
-     pluginu**. `context_for_note` používa limit 250, takže na veľkých
-     poznámkach narazí; malé poznámky (druhý vault) fungujú.
+1. **VYRIEŠENÉ v Operone 4.11.3:** `filePath` drift (`live-settling`) pri
+   duplicitných hashtagoch. S Operonom 4.11.1/4.11.2 `tasks.query`
+   s `filters.filePath` na `Notes/Example.md` (40 úloh) zlyhával pre limit
+   nad ~28 so `live-settling` + warning `runtime-revision-drift` —
+   verifikácia zdroja porovnávala surový zoznam hashtagov s deduplikovanými
+   tagmi z indexu, takže inline úloha s opakovaným hashtagom spustila
+   reindex. Nahlásené upstream:
+   https://github.com/hasanyilmaz/operon/issues/393.
+   Znovu overené na 4.11.3 (24. 12. 2026): limity 28–250 aj `operon task get`
+   na postihnuté úlohy vracajú `ok:true`; `context_for_note` funguje na
+   veľkých poznámkach. Detaily v §8.
 
 2. **`obsidian_search` ignoruje `denyGlobs`** — `obsidian_search "Operon"`
    v druhom vaulte vrátil cesty `copilot/copilot-conversations/agent__….md`.
