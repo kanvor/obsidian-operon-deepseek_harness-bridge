@@ -979,6 +979,41 @@ export function apply(ctx, rawConfig) {
   })
 
   register({
+    name: 'operon_adopt',
+    description: 'WRITE: adopt one existing Markdown checkbox as an Operon inline task. Params: path (vault-relative note), line (1-based line number of the checkbox), status? (exact Pipeline.Status for the new task), reopen? (adopt a terminal checkbox by reopening it). Does preview -> apply and returns the new operonId. To put the task under a project or set priority, call operon_do update after.',
+    parameters: objSchema({
+      path: { type: 'string', description: 'Vault-relative path of the note.' },
+      line: { type: 'integer', description: '1-based line number of the Markdown checkbox.' },
+      status: { type: 'string', description: 'Optional target Pipeline.Status (e.g. Project.Planned).' },
+      reopen: { type: 'boolean', description: 'Reopen a completed checkbox while adopting it.' },
+    }, ['path', 'line']),
+    async execute(args, exec) {
+      const signal = sig(exec)
+      const p = toPosix(String(args.path ?? ''))
+      if (!p) throw new Error('path is required')
+      insideVault(rt, p)
+      if (rt.isDenied(p)) throw new Error(`path is denied: ${p}`)
+      const line = Number(args.line)
+      if (!Number.isInteger(line) || line < 1) throw new Error('line must be a 1-based integer')
+      const cmd = ['task', 'adopt', '--file', p, '--line', String(line), '--preview-only', '--json']
+      if (args.status) {
+        const cat = await catalog(rt, { signal })
+        const statusId = cat.statusToId.get(String(args.status))
+        if (!statusId) throw new Error(`unknown status "${args.status}". Valid e.g.: ${[...cat.statusToId.keys()].slice(0, 8).join(', ')} …`)
+        cmd.push('--status-id', statusId)
+      }
+      if (args.reopen) cmd.push('--reopen')
+      const preview = await operon(rt, cmd, { signal })
+      if (!preview.ok) return `ERROR: ${failureText(preview)}`
+      const newId = preview.result?.plan?.targets?.[0]?.operonId || ''
+      const res = await triageAndApply(rt, preview, { signal })
+      if (!res) return summarizeEnvelope(preview, `adopt ${p}:${line}:`)
+      if (!res.applied) return res.text
+      return `adopt ${p}:${line}${newId ? ` → ${newId}` : ''}: applied (postflight ${res.postflight || '?'})${newId ? '' : ' (new operonId not reported)'}`
+    },
+  })
+
+  register({
     name: 'operon_plan_recover',
     description: 'WRITE: recover the same stored Operon plan after an outcome-unknown apply. Use ONLY with the planRef returned by operon_do. Runs `operon plan recover <planRef>` (no profile flag).',
     parameters: objSchema({

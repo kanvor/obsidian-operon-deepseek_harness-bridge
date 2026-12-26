@@ -168,7 +168,7 @@ Priložený príklad má dve inštancie:
 Výsledok: `operon_query` … → druhý vault, `journal_operon_query` … → prvý vault.
 Cesty a profily si nahraď vlastnými.
 
-## 5. Nástroje — referencia (19 na inštanciu)
+## 5. Nástroje — referencia (20 na inštanciu)
 
 ### 5.1 Obsidian — živý stav (7)
 
@@ -192,11 +192,12 @@ Cesty a profily si nahraď vlastnými.
 | `operon_get` | `id`, `includeFields?` | JSON úlohy; s `includeFields` pribudne `writableFields` a `reminderItems` (typovaný `task-get`) |
 | `operon_find` | `text?`, `checkbox?`, `limit?` (1–50, default 10) | Task Finder → TSV kandidáti |
 
-### 5.3 Operon — zápis (2)
+### 5.3 Operon — zápis (3)
 
 | nástroj | args | poznámka |
 |---|---|---|
 | `operon_do` ✍ | `action`: `create|update|complete|transition|reminder`; `id?`, `description?`, `fields?`, `to?` | jediný mutačný nástroj. preview → apply v jednom volaní; ak plán potrebuje kontrolu (destructive / confirmation / blokujúce warnings) vráti `planRef` a **neaplikuje**; `outcome-unknown` vráti `planRef` na recovery |
+| `operon_adopt` ✍ | `path`, `line`, `status?`, `reopen?` | **write**: prevzme existujúci Markdown checkbox ako Operon inline task (`operon task adopt --preview-only` → `plan apply`). `line` je 1-based; `status` je presný `Pipeline.Status` (rozloží sa cez katalóg); `reopen` povolí terminálny checkbox. Vráti nové `operonId`. |
 | `operon_plan_recover` ✍ | `planRef` | jediná recovery cesta po `outcome-unknown`; volá `operon plan recover <planRef>` **bez `--profile`** |
 
 Akcie `operon_do`:
@@ -213,6 +214,11 @@ Akcie `operon_do`:
   --json`; vrátený sealed plán ide cez `triageAndApply`.
 - `reminder` — `operon reminder add --id <id> reminderRules::… --json`;
   plán ide cez rovnaký triage.
+
+`operon_adopt` prevzme checkbox **na mieste** (bez duplicity): Operon na existujúci
+riadok doplní `{{operonId:: …}}` a súvisiace polia. Aby nová úloha bola pod
+projektom alebo mala prioritu, potom zavolaj `operon_do` update
+(`fields.parentTask`, `fields.priority`) a/alebo `transition`.
 
 `compactTokens()` prevádza `fields` na argv páry `key::value`. **Hodnoty idú
 bez úvodzoviek z JSON** — Operon argv parser berie všetko po `::` doslovne
@@ -277,7 +283,7 @@ operon CLI 1.3.2; vaulty prvý (profil `main`) a druhý (profil `work`).
 Nižšie sú placeholdery: ID úloh a názvy poznámok z reálneho testu sú nahradené
 anonymnými príkladmi.
 
-Read-only checklist (prvý vault; 19 nástrojov → 13 read-only + write):
+Read-only checklist (prvý vault; 20 nástrojov → 13 read-only + write):
 
 | volanie | výsledok |
 |---|---|
@@ -344,7 +350,7 @@ na `Notes/Example.md` funguje bez `live-settling` / `runtime-revision-drift`.
 6. `obsidian_active` číta `.obsidian/workspace.json`, čo je aproximácia živého
    stavu (môže zaostávať za UI).
 
-7. Pôvodný README hovoril „18 nástrojov“; správny počet je **19** na inštanciu.
+7. Pôvodný README hovoril „18 nástrojov“; správny počet je **20** na inštanciu.
 
 ## 10. Vývoj
 
@@ -369,6 +375,7 @@ a tlačí trvanie a prvých 14 riadkov. Žiadne zápisy.
 
 ## 11. História verzií
 
+- **26. 12. 2026** — pridaný `operon_adopt` (prevzatie existujúceho Markdown checkboxu na mieste); 20 nástrojov.
 - **0.1.0** (21. 12. 2026) — prvý MVP: 19 nástrojov, jedna inštancia na vault,
   `operon_do` preview→apply, recovery, cross-domain nástroje.
 - **opravy 21. 12. 2026** — `compactTokens` už neobaluje hodnoty úvodzovkami;

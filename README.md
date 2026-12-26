@@ -8,7 +8,7 @@ It is a thin, local bridge: every read and write goes through the official
 plugin never edits Markdown by hand and keeps no state of its own — the vault
 stays the source of truth.
 
-- **19 tools per instance** — 7 Obsidian, 7 Operon, 4 cross-domain, 1 vault search
+- **20 tools per instance** — 7 Obsidian, 8 Operon, 4 cross-domain, 1 vault search
 - **One instance = one vault** — several vaults run side by side with a tool prefix
 - **Zero dependencies** — one ESM file using Node.js built-ins only
 - **Read-only tools vs. write tools**, `preview → apply` mutations, plan recovery
@@ -21,7 +21,7 @@ stays the source of truth.
 | Area | Tools |
 |---|---|
 | **Obsidian — live state** | `obsidian_active`, `obsidian_tabs`, `obsidian_search`, `obsidian_backlinks`, `obsidian_unresolved`, `obsidian_property_set` (write), `obsidian_command` (write, allowlisted) |
-| **Operon — tasks** | `operon_health`, `operon_catalog`, `operon_query`, `operon_get`, `operon_find`, `operon_do` (write), `operon_plan_recover` (write) |
+| **Operon — tasks** | `operon_health`, `operon_catalog`, `operon_query`, `operon_get`, `operon_find`, `operon_do` (write), `operon_adopt` (write), `operon_plan_recover` (write) |
 | **Cross-domain** | `context_for_note` — note context + the Operon tasks inside it · `daily_brief` — today's daily note + overdue tasks + timer · `task_from_note` (write) — create a task quoting a note line · `note_from_task` — a task with a window of its source note |
 | **Vault search** | `vault_search` — disk full-text search that skips denied paths |
 

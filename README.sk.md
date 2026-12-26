@@ -8,7 +8,7 @@ Je to tenký lokálny most: každé čítanie aj zápis ide cez oficiálne
 **Obsidian CLI** a **Operon CLI** (Agent Runtime, JSON obálky). Plugin nikdy
 neprepisuje Markdown ručne a nedrží si vlastný stav — pravdou ostáva vault.
 
-- **19 nástrojov na inštanciu** — 7 Obsidian, 7 Operon, 4 cross-domain, 1 vault search
+- **20 nástrojov na inštanciu** — 7 Obsidian, 8 Operon, 4 cross-domain, 1 vault search
 - **Jedna inštancia = jeden vault** — viac vaultov beží vedľa seba s prefixom nástrojov
 - **Bez závislostí** — jeden ESM súbor, len vstavané moduly Node.js
 - **Read-only vs. zapisovacie nástroje**, mutácie `preview → apply`, recovery plánu
@@ -21,7 +21,7 @@ neprepisuje Markdown ručne a nedrží si vlastný stav — pravdou ostáva vaul
 | Oblasť | Nástroje |
 |---|---|
 | **Obsidian — živý stav** | `obsidian_active`, `obsidian_tabs`, `obsidian_search`, `obsidian_backlinks`, `obsidian_unresolved`, `obsidian_property_set` (write), `obsidian_command` (write, len allowlist) |
-| **Operon — úlohy** | `operon_health`, `operon_catalog`, `operon_query`, `operon_get`, `operon_find`, `operon_do` (write), `operon_plan_recover` (write) |
+| **Operon — úlohy** | `operon_health`, `operon_catalog`, `operon_query`, `operon_get`, `operon_find`, `operon_do` (write), `operon_adopt` (write), `operon_plan_recover` (write) |
 | **Cross-domain** | `context_for_note` — kontext poznámky + Operon úlohy v nej · `daily_brief` — dnešná denná poznámka + po termíne + timer · `task_from_note` (write) — vytvorí úlohu s citáciou riadku poznámky · `note_from_task` — úloha + výsek jej zdrojovej poznámky |
 | **Vault search** | `vault_search` — full-text na disku, vynecháva zakázané cesty |
 

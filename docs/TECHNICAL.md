@@ -166,7 +166,7 @@ The shipped example has two instances:
 Result: `operon_query` … → second vault, `journal_operon_query` … → first vault.
 Replace paths/profiles for your own setup.
 
-## 5. Tools — reference (19 per instance)
+## 5. Tools — reference (20 per instance)
 
 ### 5.1 Obsidian — live state (7)
 
@@ -190,11 +190,12 @@ Replace paths/profiles for your own setup.
 | `operon_get` | `id`, `includeFields?` | JSON task; with `includeFields` adds `writableFields` and `reminderItems` (typed `task-get`) |
 | `operon_find` | `text?`, `checkbox?`, `limit?` (1–50, default 10) | Task Finder → TSV candidates |
 
-### 5.3 Operon — write (2)
+### 5.3 Operon — write (3)
 
 | tool | args | notes |
 |---|---|---|
 | `operon_do` ✍ | `action`: `create|update|complete|transition|reminder`; `id?`, `description?`, `fields?`, `to?` | the single mutation tool. preview → apply in one call; if the plan needs review (destructive / confirmation / blocking warnings) it returns `planRef` and does **not** apply; `outcome-unknown` returns the `planRef` to recover |
+| `operon_adopt` ✍ | `path`, `line`, `status?`, `reopen?` | **write**: adopts one existing Markdown checkbox as an Operon inline task (`operon task adopt --preview-only` → `plan apply`). `line` is 1-based; `status` is an exact `Pipeline.Status` (resolved via the catalog); `reopen` allows a terminal checkbox. Returns the new `operonId`. |
 | `operon_plan_recover` ✍ | `planRef` | the only recovery route after `outcome-unknown`; runs `operon plan recover <planRef>` **without `--profile`** |
 
 Details of `operon_do` actions:
@@ -211,6 +212,11 @@ Details of `operon_do` actions:
   --input - --json`; a returned sealed plan goes through `triageAndApply`.
 - `reminder` — `operon reminder add --id <id> reminderRules::… --json`;
   a plan goes through the same triage.
+
+`operon_adopt` adopts the checkbox **in place** (no duplicate): Operon adds
+`{{operonId:: …}}` and the related fields to the existing line. To attach the
+new task to a project or set priority, call `operon_do` update afterwards
+(`fields.parentTask`, `fields.priority`) and/or `transition`.
 
 `compactTokens()` converts `fields` to `key::value` argv pairs. **Values are
 passed without JSON quoting** — the Operon argv parser takes everything after
@@ -277,7 +283,7 @@ operon CLI 1.3.2; vaults first (profile `main`) and second (profile `work`).
 Placeholders are used below: task ids and note names from the real test vault are
 replaced by anonymous examples.
 
-Read-only checklist (first vault; 19 tools → 13 read-only + write):
+Read-only checklist (first vault; 20 tools → 13 read-only + write):
 
 | call | result |
 |---|---|
@@ -346,7 +352,7 @@ on `Notes/Example.md` works without `live-settling` / `runtime-revision-drift`.
 6. `obsidian_active` reads `.obsidian/workspace.json`, an approximation of the
    live active note (it may lag the UI).
 
-7. `README` used to say "18 tools"; the real number is **19** per instance.
+7. `README` used to say "18 tools"; the real number is **20** per instance.
 
 ## 10. Development
 
@@ -371,6 +377,7 @@ prints duration and the first 14 lines. No writes are invoked.
 
 ## 11. Version history
 
+- **26 Dec 2026** — added `operon_adopt` (adopt an existing Markdown checkbox in place); 20 tools.
 - **0.1.0** (21 Dec 2026) — initial MVP: 19 tools, one-vault instance,
   preview→apply `operon_do`, recovery, cross-domain tools.
 - **2026-12-21 fixes** — `compactTokens` no longer quotes values; optional
