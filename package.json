@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "DeepSeek Harness tools for an Obsidian vault with Operon tasks: live Obsidian state, Operon queries/mutations and cross-domain note+task context.",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "deepseek-harness",
     "dsh",

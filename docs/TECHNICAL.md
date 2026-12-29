@@ -1,6 +1,6 @@
 # Technical description — Obsidian × Operon bridge for DeepSeek Harness
 
-Version 0.1.0 · December 2026 · MIT
+Version 0.1.0 · December 2026 · MITNC-1.1
 
 A DeepSeek Harness (DSH) bundle plugin. It registers tools that let a DSH agent
 work with an Obsidian vault and the Operon tasks stored in its Markdown files.
@@ -386,4 +386,4 @@ prints duration and the first 14 lines. No writes are invoked.
 
 ## 12. License
 
-MIT — see [../LICENSE](../LICENSE).
+MITNC-1.1 — see [../LICENSE](../LICENSE).

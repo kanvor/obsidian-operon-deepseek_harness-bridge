@@ -1,6 +1,6 @@
 # Technický popis — Obsidian × Operon most pre DeepSeek Harness
 
-Verzia 0.1.0 · december 2026 · MIT
+Verzia 0.1.0 · december 2026 · MITNC-1.1
 
 Plugin vo forme DeepSeek Harness (DSH) bundle. Registruje nástroje, ktorými DSH
 agent pracuje s Obsidian vaultom a s Operon úlohami uloženými v jeho Markdown
@@ -384,4 +384,4 @@ a tlačí trvanie a prvých 14 riadkov. Žiadne zápisy.
 
 ## 12. Licencia
 
-MIT — viď [../LICENSE](../LICENSE).
+MITNC-1.1 — viď [../LICENSE](../LICENSE).
